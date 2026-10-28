@@ -3,7 +3,7 @@
 This is a weekly log of our progress on the project. 
 
 ## Week 1: Project Setup & Foundations
-**Dates:** [Oct 25 - Oct 31]
+**Dates:** Oct 25 - Oct 31
 
 ### Agasthya (Canada)
 *   Installed Unity Hub and Unity 6.3 LTS (URP).
