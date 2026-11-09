@@ -2,15 +2,22 @@ using UnityEngine;
 
 public class PlayerMovement : MonoBehaviour
 {
+    [Header("Movement Settings")]
     public float moveSpeed = 5f;
     public float jumpForce = 5f;
+
+    [Header("Combat Settings")]
+    public float attackRange = 2f;       
+    public int attackDamage = 10;        
+    public Transform attackPoint;        
+    public LayerMask enemyLayers;        
 
     private Rigidbody rb;
     private bool isGrounded;
 
     void Start()
     {
-        // Grab the Rigidbody component attached to this GameObject
+        // Get the Rigidbody component attached to the player
         rb = GetComponent<Rigidbody>();
     }
 
@@ -24,23 +31,66 @@ public class PlayerMovement : MonoBehaviour
         Vector3 moveDirection = new Vector3(moveX, 0f, moveZ);
 
         // 3. Apply movement using the Rigidbody's velocity
-        // We keep the current Y velocity (gravity/jumping) and only change X and Z
         rb.linearVelocity = new Vector3(moveDirection.x * moveSpeed, rb.linearVelocity.y, moveDirection.z * moveSpeed);
 
         // 4. Check for Jump Input
         if (Input.GetKeyDown(KeyCode.Space) && isGrounded)
         {
             rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
-            isGrounded = false; // We are now in the air
+            isGrounded = false; 
+        }
+
+        // 5. Check for Attack Input (Left Mouse Button)
+        if (Input.GetMouseButtonDown(0))
+        {
+            Attack();
         }
     }
 
-    // This checks if the player is touching the ground
+    // The Attack Function
+    void Attack()
+    {
+        // Detect enemies in range using Physics.OverlapSphere
+        Collider[] hitEnemies = Physics.OverlapSphere(attackPoint.position, attackRange, enemyLayers);
+
+        // Loop through every enemy we hit
+        foreach (Collider enemy in hitEnemies)
+        {
+            // Look for the EnemyHealth script on the object we hit
+            EnemyHealth healthScript = enemy.GetComponent<EnemyHealth>();
+            
+            // If the enemy has the script, tell it to take damage!
+            if (healthScript != null)
+            {
+                healthScript.TakeDamage(attackDamage);
+            }
+        }
+    }
+
+    // Check if the player is touching the ground
     private void OnCollisionEnter(Collision collision)
     {
-        if (collision.gameObject.name == "Plane") // Make sure your floor is named "Plane"
+        if (collision.gameObject.name == "Plane") 
         {
             isGrounded = true;
         }
+    }
+
+    // Respawn logic if the player falls off the map
+    void FixedUpdate()
+    {
+        if (transform.position.y < -10f)
+        {
+            transform.position = new Vector3(0f, 2f, 0f);
+            GetComponent<Rigidbody>().linearVelocity = Vector3.zero; 
+        }
+    }
+
+    // Draw a visual circle in the Unity Editor so we can see the attack range
+    private void OnDrawGizmosSelected()
+    {
+        if (attackPoint == null) return;
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(attackPoint.position, attackRange);
     }
 }
