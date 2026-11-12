@@ -36,7 +36,7 @@ This is a weekly log of our progress on the project.
 ---
 
 ## Week 4: UI
-**Dates:** Nov 1 - Nov 9
+**Dates:** Nov 10 - Nov 16
 
 ### Agasthya (Canada)
 *   Designed and implemented the Player Health UI (Canvas + TextMeshPro), linking it to the damage system.
