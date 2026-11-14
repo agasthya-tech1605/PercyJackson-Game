@@ -33,9 +33,16 @@ This is a weekly log of our progress on the project.
 ### Srishti (India)
 *   *(Add what you accomplished this week here).*
 
-### Blockers / Next Steps
-*   Implement player health and visual UI (health bar).
-*   Make the enemy deal damage when attacking the player.
-*   Implement an enemy attack cooldown.
+---
+
+## Week 4: UI
+**Dates:** Nov 10 - Nov 16
+
+### Agasthya (Canada)
+*   Designed and implemented the Player Health UI (Canvas + TextMeshPro), linking it to the damage system.
+
+### Srishti (India)
+*   *(Add what you accomplished this week here).*
+
 
 ---
