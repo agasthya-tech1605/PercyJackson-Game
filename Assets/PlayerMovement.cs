@@ -6,6 +6,13 @@ public class PlayerMovement : MonoBehaviour
     public float moveSpeed = 5f;
     public float jumpForce = 5f;
 
+    [Header("Dash Settings")]
+    public float dashSpeed = 15f;
+    public float dashDuration = 0.2f; 
+    public float dashCooldown = 0.5f; 
+    private float dashTimeLeft;
+    private float nextDashTime;
+
     [Header("Combat Settings")]
     public float attackRange = 2f;       
     public int attackDamage = 10;        
@@ -17,7 +24,6 @@ public class PlayerMovement : MonoBehaviour
 
     void Start()
     {
-        // Get the Rigidbody component attached to the player
         rb = GetComponent<Rigidbody>();
     }
 
@@ -26,12 +32,27 @@ public class PlayerMovement : MonoBehaviour
         // 1. Get movement input
         float moveX = Input.GetAxis("Horizontal");
         float moveZ = Input.GetAxis("Vertical");
-
-        // 2. Calculate movement direction
         Vector3 moveDirection = new Vector3(moveX, 0f, moveZ);
 
-        // 3. Apply movement using the Rigidbody's velocity
-        rb.linearVelocity = new Vector3(moveDirection.x * moveSpeed, rb.linearVelocity.y, moveDirection.z * moveSpeed);
+        // 2. Check for Dash Input (Left Shift)
+        if (Input.GetKeyDown(KeyCode.LeftShift) && Time.time >= nextDashTime)
+        {
+            dashTimeLeft = dashDuration;
+            nextDashTime = Time.time + dashCooldown;
+        }
+
+        // 3. Apply Movement (Check if we are currently dashing)
+        if (dashTimeLeft > 0)
+        {
+            // We are dashing! Move at dashSpeed and decrease the timer
+            rb.linearVelocity = new Vector3(moveDirection.x * dashSpeed, rb.linearVelocity.y, moveDirection.z * dashSpeed);
+            dashTimeLeft -= Time.deltaTime;
+        }
+        else
+        {
+            // Normal movement
+            rb.linearVelocity = new Vector3(moveDirection.x * moveSpeed, rb.linearVelocity.y, moveDirection.z * moveSpeed);
+        }
 
         // 4. Check for Jump Input
         if (Input.GetKeyDown(KeyCode.Space) && isGrounded)
@@ -47,27 +68,30 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
-    // The Attack Function
     void Attack()
     {
-        // Detect enemies in range using Physics.OverlapSphere
+        // Detect enemies in range
         Collider[] hitEnemies = Physics.OverlapSphere(attackPoint.position, attackRange, enemyLayers);
 
-        // Loop through every enemy we hit
         foreach (Collider enemy in hitEnemies)
         {
-            // Look for the EnemyHealth script on the object we hit
+            // 1. Deal Damage
             EnemyHealth healthScript = enemy.GetComponent<EnemyHealth>();
-            
-            // If the enemy has the script, tell it to take damage!
             if (healthScript != null)
             {
                 healthScript.TakeDamage(attackDamage);
             }
+
+            // 2. Apply Knockback
+            Rigidbody enemyRb = enemy.GetComponent<Rigidbody>();
+            if (enemyRb != null)
+            {
+                Vector3 knockbackDirection = (enemy.transform.position - transform.position).normalized;
+                enemyRb.AddForce(knockbackDirection * 10f, ForceMode.Impulse);
+            }
         }
     }
 
-    // Check if the player is touching the ground
     private void OnCollisionEnter(Collision collision)
     {
         if (collision.gameObject.name == "Plane") 
@@ -76,17 +100,16 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
-    // Respawn logic if the player falls off the map
     void FixedUpdate()
     {
+        // Respawn logic if the player falls off the map
         if (transform.position.y < -10f)
         {
             transform.position = new Vector3(0f, 2f, 0f);
-            GetComponent<Rigidbody>().linearVelocity = Vector3.zero; 
+            rb.linearVelocity = Vector3.zero; 
         }
     }
 
-    // Draw a visual circle in the Unity Editor so we can see the attack range
     private void OnDrawGizmosSelected()
     {
         if (attackPoint == null) return;
