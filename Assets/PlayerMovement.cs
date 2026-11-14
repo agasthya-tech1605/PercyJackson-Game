@@ -5,7 +5,7 @@ public class PlayerMovement : MonoBehaviour
     [Header("Movement Settings")]
     public float moveSpeed = 5f;
     public float jumpForce = 5f;
-
+    public Animator animator;
     [Header("Dash Settings")]
     public float dashSpeed = 15f;
     public float dashDuration = 0.2f; 
@@ -33,6 +33,7 @@ public class PlayerMovement : MonoBehaviour
         float moveX = Input.GetAxis("Horizontal");
         float moveZ = Input.GetAxis("Vertical");
         Vector3 moveDirection = new Vector3(moveX, 0f, moveZ);
+        animator.SetBool("isRunning", moveDirection.magnitude> 0.1f);
 
         // 2. Check for Dash Input (Left Shift)
         if (Input.GetKeyDown(KeyCode.LeftShift) && Time.time >= nextDashTime)
