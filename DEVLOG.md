@@ -25,24 +25,28 @@ This is a weekly log of our progress on the project.
 *   Upgraded player movement to use Rigidbody physics and added a jump mechanic.
 *   Designed the first 3D arena with walls and colored materials.
 *   Added a fall-detection respawn system to the player.
-*   Implemented a melee attack system using `Physics.OverlapSphere` with a visual Gizmo.
+*   Implemented a melee attack system using `Physics.OverlapSphere` with a visual Gizmo, including enemy knockback.
 *   Created `EnemyHealth.cs` with visual damage feedback (flashing red) and death logic.
 *   Created `EnemyAI.cs` allowing the enemy to detect, rotate toward, and chase the player.
-*   Created `PlayerHealth.cs` (ready to implement damage-taking logic next).
+*   Created `PlayerHealth.cs` and implemented a Dash mechanic for the player.
 
 ### Srishti (India)
 *   *(Add what you accomplished this week here).*
 
 ---
 
-## Week 4: UI
+## Week 4: UI & 3D Assets
 **Dates:** Nov 10 - Nov 16
 
 ### Agasthya (Canada)
 *   Designed and implemented the Player Health UI (Canvas + TextMeshPro), linking it to the damage system.
+*   Imported a 3D Warrior model from Quaternius to replace the placeholder Player cube.
+*   Imported the Universal Animation Library and configured the model's Rig (Generic).
+*   Set up the `WarriorAnimator` Animator Controller with Idle and Run states, transitions, and an `isRunning` Bool parameter.
+*   Updated `PlayerMovement.cs` to send movement data to the Animator.
+*   *WIP:* Debugging why the animations are not triggering on the 3D model during gameplay.
 
 ### Srishti (India)
-*   *(Add what you accomplished this week here).*
 
 
 ---
