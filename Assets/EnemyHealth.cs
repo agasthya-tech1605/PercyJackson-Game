@@ -1,10 +1,13 @@
 using UnityEngine;
-using System.Collections; // Required for the timer (Coroutine)
+using TMPro; // NEW: Needed for TextMeshPro
 
 public class EnemyHealth : MonoBehaviour
 {
-    public int maxHealth = 30;
+    public int maxHealth = 300; // Increased for the Boss
     private int currentHealth;
+    
+    // NEW: The UI element
+    public TextMeshProUGUI healthText; 
 
     private Renderer enemyRenderer;
     private Color originalColor;
@@ -12,25 +15,25 @@ public class EnemyHealth : MonoBehaviour
     void Start()
     {
         currentHealth = maxHealth;
-        
-        // Grab the Renderer so we can change the color when hit
         enemyRenderer = GetComponent<Renderer>();
         if (enemyRenderer != null)
         {
             originalColor = enemyRenderer.material.color;
         }
+        UpdateUI(); // NEW: Update UI on start
     }
 
-    // This is a public function so the Player can call it
     public void TakeDamage(int damageAmount)
     {
         currentHealth -= damageAmount;
-        Debug.Log(gameObject.name + " took damage! Health remaining: " + currentHealth);
+        UpdateUI(); // NEW: Update UI on damage
 
-        // Flash red when hit
+        Debug.Log(gameObject.name + " took damage! Remaining Health: " + currentHealth);
+
         if (enemyRenderer != null)
         {
-            StartCoroutine(FlashRed());
+            enemyRenderer.material.color = Color.red;
+            Invoke("ResetColor", 0.1f); 
         }
 
         if (currentHealth <= 0)
@@ -39,17 +42,35 @@ public class EnemyHealth : MonoBehaviour
         }
     }
 
-    // A small timer to flash red for a split second
-    IEnumerator FlashRed()
+    // NEW: Function to update the text
+    void UpdateUI()
     {
-        enemyRenderer.material.color = Color.red;
-        yield return new WaitForSeconds(0.1f); // Wait 0.1 seconds
-        enemyRenderer.material.color = originalColor;
+        if (healthText != null)
+        {
+            // Mathf.Max prevents the health from showing a negative number
+            int displayHealth = Mathf.Max(currentHealth, 0);
+            healthText.text = gameObject.name + ": " + displayHealth + " / " + maxHealth;
+        }
+    }
+
+    void ResetColor()
+    {
+        if (enemyRenderer != null)
+        {
+            enemyRenderer.material.color = originalColor;
+        }
     }
 
     void Die()
     {
-        Debug.Log(gameObject.name + " was defeated!");
-        Destroy(gameObject); // Removes the object from the scene
+        Debug.Log(gameObject.name + " has been defeated!");
+        
+        // NEW: Hide the health text when the boss dies
+        if (healthText != null)
+        {
+            healthText.text = ""; 
+        }
+
+        Destroy(gameObject); 
     }
 }
