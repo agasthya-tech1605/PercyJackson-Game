@@ -1,23 +1,31 @@
 using UnityEngine;
-using TMPro; // NEW: This allows us to use TextMeshPro
+using TMPro; 
 
 public class PlayerHealth : MonoBehaviour
 {
     public int maxHealth = 100;
     private int currentHealth;
 
-    public TextMeshProUGUI healthText; // NEW: The UI element on the Canvas
+    [Header("UI References")]
+    public TextMeshProUGUI healthText; 
+    public TextMeshProUGUI gameStateText;
 
     void Start()
     {
         currentHealth = maxHealth;
-        UpdateUI(); // NEW: Set the text when the game starts
+        UpdateUI(); 
+        
+        // Make sure the Game Over text is hidden at the start
+        if (gameStateText != null)
+        {
+            gameStateText.gameObject.SetActive(false);
+        }
     }
 
     public void TakeDamage(int damageAmount)
     {
         currentHealth -= damageAmount;
-        UpdateUI(); // NEW: Update the text when we take damage
+        UpdateUI(); 
 
         if (currentHealth <= 0)
         {
@@ -25,7 +33,6 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
-    // NEW: A helper function to update the text
     void UpdateUI()
     {
         if (healthText != null)
@@ -37,10 +44,32 @@ public class PlayerHealth : MonoBehaviour
     void Die()
     {
         Debug.Log("Player Died!");
+        
+        // Show the "YOU DIED" text
+        if (gameStateText != null)
+        {
+            gameStateText.text = "YOU DIED";
+            gameStateText.gameObject.SetActive(true);
+        }
+
+        // Wait 2 seconds, then respawn
+        Invoke("Respawn", 2f);
+    }
+
+    void Respawn()
+    {
+        // Reset position and physics
         transform.position = new Vector3(0f, 2f, 0f);
         GetComponent<Rigidbody>().linearVelocity = Vector3.zero;
         
+        // Reset health
         currentHealth = maxHealth; 
-        UpdateUI(); // NEW: Reset the text when we respawn
+        UpdateUI(); 
+        
+        // Hide the Game Over text
+        if (gameStateText != null)
+        {
+            gameStateText.gameObject.SetActive(false);
+        }
     }
 }

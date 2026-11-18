@@ -1,13 +1,14 @@
 using UnityEngine;
-using TMPro; // NEW: Needed for TextMeshPro
+using TMPro;
 
 public class EnemyHealth : MonoBehaviour
 {
-    public int maxHealth = 300; // Increased for the Boss
+    public int maxHealth = 300; 
     private int currentHealth;
     
-    // NEW: The UI element
+    [Header("UI References")]
     public TextMeshProUGUI healthText; 
+    public TextMeshProUGUI gameStateText;
 
     private Renderer enemyRenderer;
     private Color originalColor;
@@ -15,21 +16,23 @@ public class EnemyHealth : MonoBehaviour
     void Start()
     {
         currentHealth = maxHealth;
-        enemyRenderer = GetComponent<Renderer>();
+        enemyRenderer = GetComponentInChildren<Renderer>(); // Gets the renderer on the child Imp model
+        
         if (enemyRenderer != null)
         {
             originalColor = enemyRenderer.material.color;
         }
-        UpdateUI(); // NEW: Update UI on start
+        UpdateUI(); 
     }
 
     public void TakeDamage(int damageAmount)
     {
         currentHealth -= damageAmount;
-        UpdateUI(); // NEW: Update UI on damage
+        UpdateUI(); 
 
         Debug.Log(gameObject.name + " took damage! Remaining Health: " + currentHealth);
 
+        // Flash Red
         if (enemyRenderer != null)
         {
             enemyRenderer.material.color = Color.red;
@@ -42,7 +45,6 @@ public class EnemyHealth : MonoBehaviour
         }
     }
 
-    // NEW: Function to update the text
     void UpdateUI()
     {
         if (healthText != null)
@@ -65,12 +67,20 @@ public class EnemyHealth : MonoBehaviour
     {
         Debug.Log(gameObject.name + " has been defeated!");
         
-        // NEW: Hide the health text when the boss dies
+        // Hide the boss health bar
         if (healthText != null)
         {
             healthText.text = ""; 
         }
 
+        // Show the Victory text
+        if (gameStateText != null)
+        {
+            gameStateText.text = "VICTORY!";
+            gameStateText.gameObject.SetActive(true);
+        }
+
+        // Remove the boss from the scene
         Destroy(gameObject); 
     }
 }
