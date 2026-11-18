@@ -47,6 +47,23 @@ This is a weekly log of our progress on the project.
 *   *WIP:* Debugging why the animations are not triggering on the 3D model during gameplay.
 
 ### Srishti (India)
+*   *(Add what you accomplished this week here).*
 
+---
+
+## Week 5: Boss Fights & Game States
+**Dates:** Nov 17 - Nov 23
+
+### Agasthya (Canada)
+*   Replaced the placeholder cylinder enemy with a 3D Imp model.
+*   Created and implemented `BossAI.cs`, featuring a telegraphed Ground Slam AoE (Area of Effect) attack.
+*   Added a Boss Health UI (TextMeshPro) to the top-center of the screen, updating dynamically based on the Boss's remaining health.
+*   Implemented a full Win/Lose state system.
+*   Added a "YOU DIED" screen with a 2-second respawn timer for the player.
+*   Added a "VICTORY!" screen that triggers when the Boss is defeated.
+*   Refactored `PlayerHealth.cs` and `EnemyHealth.cs` to handle the new UI states and game loop.
+
+### Srishti (India)
+*   *(Add what you accomplished this week here).*
 
 ---
