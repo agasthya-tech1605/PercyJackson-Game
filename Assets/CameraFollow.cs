@@ -2,22 +2,42 @@ using UnityEngine;
 
 public class CameraFollow : MonoBehaviour
 {
-    // This will hold a reference to our Players Transform component
     public Transform playerTarget;
-
-    // How far behind the player the camera is
     public Vector3 offset = new Vector3(0f, 10f, -10f);
 
-    // LateUpdate runs after the player has moved in the Update loop
+    // NEW: Variables for Screen Shake
+    private float shakeDuration = 0f;
+    private float shakeMagnitude = 0f;
+    private Vector3 originalPosition;
+
     void LateUpdate()
     {
-        // If we haven't assigned a target yet, do nothing (prevents errors)
-        if (playerTarget == null)
+        if (playerTarget == null) return;
+
+        // 1. Get the base position (Player position + Offset)
+        Vector3 targetPosition = playerTarget.position + offset;
+
+        // 2. If we are supposed to be shaking, calculate a random offset
+        if (shakeDuration > 0)
         {
-            return;
+            // Random.insideUnitSphere gives us a random point inside a 1-unit sphere
+            Vector3 shakeOffset = Random.insideUnitSphere * shakeMagnitude;
+            
+            // Add the shake to the target position
+            targetPosition += shakeOffset;
+            
+            // Reduce the timer
+            shakeDuration -= Time.deltaTime;
         }
 
-        // Move the camera to the player's position + our offset
-        transform.position = playerTarget.position + offset;
+        // 3. Apply the final position
+        transform.position = targetPosition;
+    }
+
+    // NEW: Public function that other scripts can call to start a shake
+    public void TriggerShake(float duration, float magnitude)
+    {
+        shakeDuration = duration;
+        shakeMagnitude = magnitude;
     }
 }

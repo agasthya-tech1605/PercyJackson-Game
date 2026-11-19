@@ -5,7 +5,7 @@ public class PlayerMovement : MonoBehaviour
     [Header("Movement Settings")]
     public float moveSpeed = 5f;
     public float jumpForce = 5f;
-    public Animator animator;
+
     [Header("Dash Settings")]
     public float dashSpeed = 15f;
     public float dashDuration = 0.2f; 
@@ -21,10 +21,12 @@ public class PlayerMovement : MonoBehaviour
 
     private Rigidbody rb;
     private bool isGrounded;
+    private CameraFollow cameraScript;
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+        cameraScript = Camera.main.GetComponent<CameraFollow>();
     }
 
     void Update()
@@ -33,7 +35,6 @@ public class PlayerMovement : MonoBehaviour
         float moveX = Input.GetAxis("Horizontal");
         float moveZ = Input.GetAxis("Vertical");
         Vector3 moveDirection = new Vector3(moveX, 0f, moveZ);
-        animator.SetBool("isRunning", moveDirection.magnitude> 0.1f);
 
         // 2. Check for Dash Input (Left Shift)
         if (Input.GetKeyDown(KeyCode.LeftShift) && Time.time >= nextDashTime)
@@ -45,13 +46,11 @@ public class PlayerMovement : MonoBehaviour
         // 3. Apply Movement (Check if we are currently dashing)
         if (dashTimeLeft > 0)
         {
-            // We are dashing! Move at dashSpeed and decrease the timer
             rb.linearVelocity = new Vector3(moveDirection.x * dashSpeed, rb.linearVelocity.y, moveDirection.z * dashSpeed);
             dashTimeLeft -= Time.deltaTime;
         }
         else
         {
-            // Normal movement
             rb.linearVelocity = new Vector3(moveDirection.x * moveSpeed, rb.linearVelocity.y, moveDirection.z * moveSpeed);
         }
 
@@ -71,7 +70,6 @@ public class PlayerMovement : MonoBehaviour
 
     void Attack()
     {
-        // Detect enemies in range
         Collider[] hitEnemies = Physics.OverlapSphere(attackPoint.position, attackRange, enemyLayers);
 
         foreach (Collider enemy in hitEnemies)
@@ -90,11 +88,18 @@ public class PlayerMovement : MonoBehaviour
                 Vector3 knockbackDirection = (enemy.transform.position - transform.position).normalized;
                 enemyRb.AddForce(knockbackDirection * 10f, ForceMode.Impulse);
             }
+
+            // 3. Small Camera Shake on Hit
+            if (cameraScript != null)
+            {
+                cameraScript.TriggerShake(0.1f, 0.2f);
+            }
         }
     }
 
     private void OnCollisionEnter(Collision collision)
     {
+        // Ensure your floor object is still named "Plane"
         if (collision.gameObject.name == "Plane") 
         {
             isGrounded = true;
@@ -103,7 +108,6 @@ public class PlayerMovement : MonoBehaviour
 
     void FixedUpdate()
     {
-        // Respawn logic if the player falls off the map
         if (transform.position.y < -10f)
         {
             transform.position = new Vector3(0f, 2f, 0f);

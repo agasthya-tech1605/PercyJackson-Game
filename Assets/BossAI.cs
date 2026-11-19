@@ -10,16 +10,17 @@ public class BossAI : MonoBehaviour
     
     [Header("Slam Attack")]
     public int slamDamage = 25;
-    public float slamRadius = 5f; // How big the shockwave is
-    public GameObject shockwavePrefab; // We can add a visual later
+    public float slamRadius = 5f; 
 
     private Rigidbody rb;
     private bool isAttacking = false;
     private float nextAttackTime = 0f;
+    private CameraFollow cameraScript;
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+        cameraScript = Camera.main.GetComponent<CameraFollow>();
     }
 
     void Update()
@@ -53,20 +54,26 @@ public class BossAI : MonoBehaviour
     System.Collections.IEnumerator SlamAttack()
     {
         isAttacking = true;
-        rb.linearVelocity = Vector3.zero; // Stop moving
+        rb.linearVelocity = Vector3.zero; 
         Debug.Log("Boss is winding up!");
 
-        // 1. Wait for 1 second (the telegraph)
+        // 1. Telegraph delay
         yield return new WaitForSeconds(1f);
 
-        // 2. Slam down! (We could add a jump here later)
+        // 2. Slam
         Debug.Log("BOSS SLAM!");
+        
+        // Massive Camera Shake on Slam
+        if (cameraScript != null)
+        {
+            cameraScript.TriggerShake(0.4f, 1.0f);
+        }
 
-        // 3. Detect if player is in range of the slam
+        // 3. Detect player in range
         Collider[] hitObjects = Physics.OverlapSphere(transform.position, slamRadius);
         foreach (Collider hit in hitObjects)
         {
-            if (hit.CompareTag("Player")) // Make sure your Player has the "Player" tag!
+            if (hit.CompareTag("Player"))
             {
                 PlayerHealth playerHealth = hit.GetComponent<PlayerHealth>();
                 if (playerHealth != null)
@@ -76,13 +83,12 @@ public class BossAI : MonoBehaviour
             }
         }
 
-        // 4. Wait 2 seconds before moving/attacking again
+        // 4. Cooldown
         yield return new WaitForSeconds(2f);
         nextAttackTime = Time.time;
         isAttacking = false;
     }
 
-    // Draw the slam radius in the editor
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.magenta;
