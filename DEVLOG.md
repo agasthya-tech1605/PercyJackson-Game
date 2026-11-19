@@ -51,17 +51,17 @@ This is a weekly log of our progress on the project.
 
 ---
 
-## Week 5: Boss Fights & Game States
+## Week 5: Boss Fights, Game States & Menus
 **Dates:** Nov 17 - Nov 23
 
 ### Agasthya (Canada)
 *   Replaced the placeholder cylinder enemy with a 3D Imp model.
 *   Created and implemented `BossAI.cs`, featuring a telegraphed Ground Slam AoE (Area of Effect) attack.
 *   Added a Boss Health UI (TextMeshPro) to the top-center of the screen, updating dynamically based on the Boss's remaining health.
-*   Implemented a full Win/Lose state system.
-*   Added a "YOU DIED" screen with a 2-second respawn timer for the player.
-*   Added a "VICTORY!" screen that triggers when the Boss is defeated.
-*   Refactored `PlayerHealth.cs` and `EnemyHealth.cs` to handle the new UI states and game loop.
+*   Implemented a full Win/Lose state system ("YOU DIED" with a 2-second respawn timer, and "VICTORY!").
+*   Added Camera Shake (Screen Shake) to the camera system for player attacks and boss slams to improve game feel.
+*   Created a new `MainMenu` scene with a Title Screen and a "Play" button.
+*   Wrote `MainMenu.cs` to handle scene loading and configured the Build Profiles to load the menu first.
 
 ### Srishti (India)
 *   *(Add what you accomplished this week here).*
