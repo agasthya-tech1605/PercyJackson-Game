@@ -68,7 +68,7 @@ This is a weekly log of our progress on the project.
 
 ---
 
-## Week 6: Environment Design & Handoff
+## Week 6: Environment Design & Animations
 **Dates:** Dec 6 - Dec 13
 
 ### Agasthya (Canada)
