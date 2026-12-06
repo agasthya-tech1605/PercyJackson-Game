@@ -67,3 +67,16 @@ This is a weekly log of our progress on the project.
 *   *(Add what you accomplished this week here).*
 
 ---
+
+## Week 6: Environment Design & Handoff
+**Dates:** Dec 6 - Dec 13
+
+### Agasthya (Canada)
+*   Imported the Kenney "Castle Kit" 3D asset pack into the project.
+*   Replaced the placeholder cube walls with modular 3D stone walls and pillars.
+*   Began assembling the new Greek temple arena.
+
+### Srishti (India)
+*   **Current Tasks:** 
+    1. Finish assembling the Kenney environment assets (walls, pillars, floors) to complete the arena.
+    2. Fix the Player Animations (linking the Animator Controller, setting up the Idle/Run transitions, and ensuring the Warrior model plays the correct animations during movement).
