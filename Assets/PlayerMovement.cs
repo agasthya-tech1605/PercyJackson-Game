@@ -5,6 +5,7 @@ public class PlayerMovement : MonoBehaviour
     [Header("Movement Settings")]
     public float moveSpeed = 5f;
     public float jumpForce = 5f;
+    public float rotationSpeed = 12f;
 
     [Header("Dash Settings")]
     public float dashSpeed = 15f;
@@ -20,13 +21,23 @@ public class PlayerMovement : MonoBehaviour
     public LayerMask enemyLayers;        
 
     private Rigidbody rb;
+    private Animator animator;
     private bool isGrounded;
     private CameraFollow cameraScript;
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
-        cameraScript = Camera.main.GetComponent<CameraFollow>();
+        animator = GetComponentInChildren<Animator>();
+        if (animator != null)
+        {
+            animator.applyRootMotion = false;
+        }
+
+        if (Camera.main != null)
+        {
+            cameraScript = Camera.main.GetComponent<CameraFollow>();
+        }
     }
 
     void Update()
@@ -35,6 +46,23 @@ public class PlayerMovement : MonoBehaviour
         float moveX = Input.GetAxis("Horizontal");
         float moveZ = Input.GetAxis("Vertical");
         Vector3 moveDirection = new Vector3(moveX, 0f, moveZ);
+        bool isMoving = moveDirection.sqrMagnitude > 0.01f;
+
+        if (moveDirection.sqrMagnitude > 1f)
+        {
+            moveDirection.Normalize();
+        }
+
+        if (animator != null)
+        {
+            animator.SetBool("isRunning", isMoving);
+        }
+
+        if (isMoving)
+        {
+            Quaternion targetRotation = Quaternion.LookRotation(moveDirection, Vector3.up);
+            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
+        }
 
         // 2. Check for Dash Input (Left Shift)
         if (Input.GetKeyDown(KeyCode.LeftShift) && Time.time >= nextDashTime)
@@ -70,6 +98,11 @@ public class PlayerMovement : MonoBehaviour
 
     void Attack()
     {
+        if (animator != null)
+        {
+            animator.SetTrigger("attack");
+        }
+
         Collider[] hitEnemies = Physics.OverlapSphere(attackPoint.position, attackRange, enemyLayers);
 
         foreach (Collider enemy in hitEnemies)
@@ -97,12 +130,15 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
-    private void OnCollisionEnter(Collision collision)
+    private void OnCollisionStay(Collision collision)
     {
-        // Ensure your floor object is still named "Plane"
-        if (collision.gameObject.name == "Plane") 
+        foreach (ContactPoint contact in collision.contacts)
         {
-            isGrounded = true;
+            if (contact.normal.y > 0.5f)
+            {
+                isGrounded = true;
+                return;
+            }
         }
     }
 

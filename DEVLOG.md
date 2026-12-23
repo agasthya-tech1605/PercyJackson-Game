@@ -77,6 +77,7 @@ This is a weekly log of our progress on the project.
 *   Began assembling the new Greek temple arena.
 
 ### Srishti (India)
-*   **Current Tasks:** 
-    1. Finish assembling the Kenney environment assets (walls, pillars, floors) to complete the arena.
-    2. Fix the Player Animations (linking the Animator Controller, setting up the Idle/Run transitions, and ensuring the Warrior model plays the correct animations during movement).
+*   Completed the Kenney modular temple arena in `SampleScene.unity` (tiled floor, 4-sided walls/pillars, corner towers, South gate, banners, and exterior props) and enabled mesh colliders on environment assets.
+*   Switched `Warrior.fbx` and the UAL1 animation libraries to Humanoid rigs (`animationType: 3`) for animation retargeting.
+*   Fixed `WarriorAnimator.controller` by replacing the T-Pose states with `Idle_Loop 0`, `Jog_Fwd_Loop 0`, and `Sword_Attack 0` transitions driven by `isRunning` and `attack`.
+*   Updated `PlayerMovement.cs` to drive `Animator` states, rotate toward movement direction, and support jumping on Kenney floor tiles.
