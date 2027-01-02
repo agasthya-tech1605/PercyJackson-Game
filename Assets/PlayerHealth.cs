@@ -1,5 +1,5 @@
 using UnityEngine;
-using TMPro; 
+using TMPro;
 
 public class PlayerHealth : MonoBehaviour
 {
@@ -7,25 +7,29 @@ public class PlayerHealth : MonoBehaviour
     private int currentHealth;
 
     [Header("UI References")]
-    public TextMeshProUGUI healthText; 
-    public TextMeshProUGUI gameStateText;
+    public TextMeshProUGUI healthText;
+
+    private bool isDead = false;
 
     void Start()
     {
         currentHealth = maxHealth;
-        UpdateUI(); 
-        
-        // Make sure the Game Over text is hidden at the start
-        if (gameStateText != null)
-        {
-            gameStateText.gameObject.SetActive(false);
-        }
+        isDead = false;
+        UpdateUI();
     }
 
     public void TakeDamage(int damageAmount)
     {
+        if (isDead) return;
+
         currentHealth -= damageAmount;
-        UpdateUI(); 
+        UpdateUI();
+
+        if (Camera.main != null)
+        {
+            CameraFollow cam = Camera.main.GetComponent<CameraFollow>();
+            if (cam != null) cam.TriggerShake(0.2f, 0.8f);
+        }
 
         if (currentHealth <= 0)
         {
@@ -43,33 +47,13 @@ public class PlayerHealth : MonoBehaviour
 
     void Die()
     {
+        if (isDead) return;
+        isDead = true;
         Debug.Log("Player Died!");
-        
-        // Show the "YOU DIED" text
-        if (gameStateText != null)
-        {
-            gameStateText.text = "YOU DIED";
-            gameStateText.gameObject.SetActive(true);
-        }
 
-        // Wait 2 seconds, then respawn
-        Invoke("Respawn", 2f);
-    }
-
-    void Respawn()
-    {
-        // Reset position and physics
-        transform.position = new Vector3(0f, 2f, 0f);
-        GetComponent<Rigidbody>().linearVelocity = Vector3.zero;
-        
-        // Reset health
-        currentHealth = maxHealth; 
-        UpdateUI(); 
-        
-        // Hide the Game Over text
-        if (gameStateText != null)
+        if (GameStateUI.Instance != null)
         {
-            gameStateText.gameObject.SetActive(false);
+            GameStateUI.Instance.ShowDefeat();
         }
     }
 }

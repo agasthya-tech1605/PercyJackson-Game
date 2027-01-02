@@ -3,12 +3,11 @@ using TMPro;
 
 public class EnemyHealth : MonoBehaviour
 {
-    public int maxHealth = 300; 
+    public int maxHealth = 300;
     private int currentHealth;
-    
+
     [Header("UI References")]
-    public TextMeshProUGUI healthText; 
-    public TextMeshProUGUI gameStateText;
+    public TextMeshProUGUI healthText;
 
     private Renderer enemyRenderer;
     private Color originalColor;
@@ -16,27 +15,25 @@ public class EnemyHealth : MonoBehaviour
     void Start()
     {
         currentHealth = maxHealth;
-        enemyRenderer = GetComponentInChildren<Renderer>(); // Gets the renderer on the child Imp model
-        
+        enemyRenderer = GetComponentInChildren<Renderer>();
         if (enemyRenderer != null)
         {
             originalColor = enemyRenderer.material.color;
         }
-        UpdateUI(); 
+        UpdateUI();
     }
 
     public void TakeDamage(int damageAmount)
     {
         currentHealth -= damageAmount;
-        UpdateUI(); 
+        UpdateUI();
 
         Debug.Log(gameObject.name + " took damage! Remaining Health: " + currentHealth);
 
-        // Flash Red
         if (enemyRenderer != null)
         {
             enemyRenderer.material.color = Color.red;
-            Invoke("ResetColor", 0.1f); 
+            Invoke("ResetColor", 0.1f);
         }
 
         if (currentHealth <= 0)
@@ -49,7 +46,6 @@ public class EnemyHealth : MonoBehaviour
     {
         if (healthText != null)
         {
-            // Mathf.Max prevents the health from showing a negative number
             int displayHealth = Mathf.Max(currentHealth, 0);
             healthText.text = gameObject.name + ": " + displayHealth + " / " + maxHealth;
         }
@@ -66,21 +62,13 @@ public class EnemyHealth : MonoBehaviour
     void Die()
     {
         Debug.Log(gameObject.name + " has been defeated!");
-        
-        // Hide the boss health bar
-        if (healthText != null)
+        if (healthText != null) healthText.text = "";
+
+        if (GameStateUI.Instance != null)
         {
-            healthText.text = ""; 
+            GameStateUI.Instance.ShowVictory();
         }
 
-        // Show the Victory text
-        if (gameStateText != null)
-        {
-            gameStateText.text = "VICTORY!";
-            gameStateText.gameObject.SetActive(true);
-        }
-
-        // Remove the boss from the scene
-        Destroy(gameObject); 
+        Destroy(gameObject);
     }
 }

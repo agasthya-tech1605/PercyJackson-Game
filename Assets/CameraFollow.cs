@@ -40,4 +40,9 @@ public class CameraFollow : MonoBehaviour
         shakeDuration = duration;
         shakeMagnitude = magnitude;
     }
+    public void StopShake()
+    {
+        shakeDuration = 0f;
+        shakeMagnitude = 0f;
+    }
 }
