@@ -81,3 +81,21 @@ This is a weekly log of our progress on the project.
 *   Switched `Warrior.fbx` and the UAL1 animation libraries to Humanoid rigs (`animationType: 3`) for animation retargeting.
 *   Fixed `WarriorAnimator.controller` by replacing the T-Pose states with `Idle_Loop 0`, `Jog_Fwd_Loop 0`, and `Sword_Attack 0` transitions driven by `isRunning` and `attack`.
 *   Updated `PlayerMovement.cs` to drive `Animator` states, rotate toward movement direction, and support jumping on Kenney floor tiles.
+
+## Week 7: Victory/Defeat Screens & Game State UI
+**Dates:** Jann 1 - Jan 7
+
+### Agasthya (Canada)
+*   Created `GameStateUI.cs` with `ShowDefeat()`, `ShowVictory()`, `RestartGame()`, and `GoToMainMenu()` methods.
+*   Built a full-screen `GameStatePanel` UI (dark overlay with TitleText, SubtitleText, RestartButton, MainMenuButton) and disabled it by default.
+*   Wired `RestartButton` and `MainMenuButton` to `GameStateUI` via Button On Click events.
+*   Replaced the old `GameStateText` (flashing win/lose text) with the new panel-based system and removed the old object.
+*   Updated `PlayerHealth.cs` to call `GameStateUI.Instance.ShowDefeat()` on death, pause the game with `Time.timeScale = 0`, and stop camera shake.
+*   Updated `EnemyHealth.cs` to call `GameStateUI.Instance.ShowVictory()` on boss defeat and pause the game.
+*   Added `StopShake()` to `CameraFollow.cs` and triggered camera shake when the player takes damage.
+*   Verified full game loop: Main Menu → Arena → Victory/Defeat panel → PLAY AGAIN / MAIN MENU.
+
+### Srishti (India)
+*   *(Add what you accomplished this week here).*
+
+---
